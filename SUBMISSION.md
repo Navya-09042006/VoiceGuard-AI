@@ -81,4 +81,4 @@ Start the API:
 
 `python -m uvicorn voiceguard.main:app --host 127.0.0.1 --port 8000`
 
-The final frozen Git commit SHA will be recorded here after the project is finalized.
+Final frozen Git commit SHA: bd1a8235d66ac32b21db104ee7b423a0d5f98703
