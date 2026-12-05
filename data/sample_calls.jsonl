@@ -1,0 +1,4 @@
+
+{"call_id":"CALL001","consent":true,"messages":[{"role":"customer","text":"Hello, I need account assistance."},{"role":"agent","text":"Sure, I can help you."}],"escalation_requested":false}
+{"call_id":"CALL002","consent":false,"messages":[{"role":"customer","text":"I need help with my account."},{"role":"agent","text":"I will assist you."}],"escalation_requested":false}
+{"call_id":"CALL003","consent":true,"messages":[{"role":"customer","text":"I want to speak to a supervisor."},{"role":"agent","text":"Let me connect you."}],"escalation_requested":true}
