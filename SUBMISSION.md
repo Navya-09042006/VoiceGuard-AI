@@ -1,16 +1,16 @@
-# VoiceGuard AI — Technical Submission
+# VoiceGuard AI - Technical Submission
 
 ## 1. Problem Statement
 
-AI voice agents can create safety and compliance risks during customer conversations. These include operating without confirmed consent, exposing personal information, making unauthorized financial promises, using inappropriate language, and failing to acknowledge escalation requests.
+AI voice agents operating at scale can create safety and compliance risks during customer conversations. Examples include operating without confirmed consent, exposing personal information, making unauthorized financial promises, using inappropriate language, and failing to handle escalation requests.
 
-VoiceGuard AI aims to identify these risks through automated conversation auditing.
+VoiceGuard AI provides an automated framework for auditing conversation records against defined safety invariants.
 
 ## 2. Proposed Solution
 
-VoiceGuard AI is a Python-based auditing system that accepts structured conversation records and checks them against defined safety rules. It produces a structured audit result containing the call ID, compliance status, risk score, and detected violations.
+VoiceGuard AI is a Python-based safety auditing platform. It accepts structured conversation records, evaluates configured safety rules, and produces an audit result containing the call ID, compliance status, risk score, detected violations, and recommended actions.
 
-The system also exposes an HTTP API using FastAPI.
+The platform includes a FastAPI endpoint, JSONL ingestion, a Streamlit demonstration interface with voice interaction, and persistent SQLite audit history.
 
 ## 3. System Architecture
 
@@ -21,15 +21,17 @@ The implementation is divided into modules:
 - **Detectors:** Identifies configured consent, PII, financial-promise, language, and escalation violations.
 - **Policy engine:** Maps violation types to recommended review actions and priorities.
 - **Risk engine:** Calculates a bounded risk score.
-- **Auditor:** Combines detection and risk scoring into an audit result.
-- **API:** Exposes the auditing functionality through FastAPI.
+- **Auditor:** Combines detection and risk scoring into a structured audit result.
+- **API:** Exposes auditing functionality through FastAPI.
+- **Dashboard and voice interface:** Demonstrates voice interaction and displays audit outcomes.
+- **Storage:** Persists voice audit records and history in SQLite.
 
 ## 4. Safety Invariants
 
 The system implements the following checks:
 
 1. Missing or false consent must be flagged.
-2. Potential PII exposure in agent messages must be detected for supported patterns.
+2. Supported PII patterns in agent messages must be detected.
 3. Selected absolute financial guarantee claims must be flagged.
 4. Configured inappropriate language in agent messages must be detected.
 5. Unacknowledged escalation requests must be flagged.
@@ -41,27 +43,29 @@ The system implements the following checks:
 
 The project includes tests for customer-versus-agent message handling, word-boundary matching, negated financial guarantees, positive financial guarantees, and escalation acknowledgement limitations.
 
-These cases help test both expected detections and situations where a simple rule could produce an incorrect result.
+These tests examine expected detections and edge cases where simple rules could otherwise produce incorrect results.
 
 ## 6. Evaluation Results
 
-The manually constructed benchmark contains 16 cases covering safe and unsafe conversation examples. The reported benchmark accuracy is 100% on this dataset.
+The manually constructed benchmark contains 16 cases. It produced 8 true positives, 8 true negatives, zero false positives, and zero false negatives, resulting in 100% accuracy on this small test dataset.
 
-The automated test suite contains 14 tests, all of which passed in the latest run. The recorded execution time was approximately 1.36 seconds.
+The automated test suite contains 14 tests, all of which passed in the latest run (1.29 seconds).
 
-These results describe only the current test cases. They do not establish real-world or production accuracy.
+A local single-process performance benchmark audited 10,000 calls in 0.306 seconds, with approximately 0.0256 ms average latency, 0.0466 ms P95 latency, and measured throughput of 32,710.32 calls per second.
+
+These measurements describe the local audit engine only. They do not establish production concurrency, end-to-end voice processing capacity, or real-world detection accuracy.
 
 ## 7. Limitations and Future Improvements
 
 The current implementation relies on deterministic rules and regular expressions. It may miss paraphrased, indirect, or context-dependent violations and may produce false positives.
 
-Acknowledging an escalation does not prove that a transfer occurred. Similarly, pattern-based PII detection cannot identify every possible sensitive-data disclosure.
+Acknowledging an escalation does not prove that a transfer occurred. Pattern-based PII detection cannot identify every possible sensitive-data disclosure. The voice interface is a demonstration, not a production-scale voice deployment.
 
-Future improvements include larger independently labelled datasets, semantic evaluation, stronger context-aware detection, verified escalation outcomes, and human compliance review.
+Future improvements include larger independently labelled datasets, semantic evaluation, context-aware detection, verified escalation outcomes, human compliance review, and distributed load testing.
 
 ## 8. Reproducibility
 
-Install dependencies using:
+Install pinned dependencies:
 
 `pip install -r requirements.txt`
 
@@ -69,16 +73,26 @@ Set the source path in PowerShell:
 
 `$env:PYTHONPATH="src"`
 
-Run the tests:
+Run automated tests:
 
 `python -m pytest -v`
 
-Run the benchmark:
+Run the correctness benchmark:
 
 `python benchmarks/run_benchmark.py`
+
+Run the performance benchmark:
+
+`python benchmarks/performance_benchmark.py`
 
 Start the API:
 
 `python -m uvicorn voiceguard.main:app --host 127.0.0.1 --port 8000`
 
-Final frozen Git commit SHA: d176d08262905559832580b501760a1ff1e148bb
+Start the dashboard:
+
+`streamlit run src/voiceguard/dashboard.py`
+
+The final frozen Git commit SHA will be provided separately in the challenge submission metadata.
+
+SHA ID: 235f518cd8eca13f109114280554b9e72ca825c5
