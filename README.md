@@ -6,6 +6,7 @@ VoiceGuard AI is a Python-based safety auditing system designed to identify pote
 
 It analyzes conversation records, checks safety invariants, detects risky agent behavior, calculates risk scores, and produces structured audit results.
 
+DEMO LINK: https://voiceguardai.streamlit.app/
 ## Features
 
 - **Consent verification:** Flags conversations where consent is missing or false.
